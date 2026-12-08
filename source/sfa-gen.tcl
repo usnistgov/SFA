@@ -759,9 +759,9 @@ proc genExcel {{numFile 0}} {
 # check entity count vs. max rows
       if {$gen(Excel) && $guiSFA && [lsearch $entCategories $entType] != -1} {
         if {$entCount($entType) > 10003 && $opt(xlMaxRows) > 10003} {
-          if {$msgcount == ""} {set msgcount "The number of entities > 10000 for some types of entities.  Consider using a smaller value for Maximum Rows."}
+          if {$msgcount == ""} {set msgcount "The number of entities > 10000 for some types of entities.\n Set a lower Maximum Rows"}
           if {[lsearch $entCategory(stepGEOM) $entType] != -1 || [lsearch $entCategory(stepCPNT) $entType] != -1} {
-            if {[string first "Geometry" $msgcount] == -1} {append msgcount "\nYou might want to uncheck the Geometry and/or Coordinates Entity Types on the Generate tab."}
+            if {[string first "Geometry" $msgcount] == -1} {append msgcount "\n Turn off the Geometry and Coordinates entity types"}
           }
         }
       }
@@ -1281,7 +1281,11 @@ proc genExcel {{numFile 0}} {
               set msg "Error processing "
               if {[info exists objEntity]} {
                 if {[string first "handle" $objEntity] != -1} {
-                  append msg "\#[$objEntity P21ID]=[$objEntity Type] (row [expr {$row($thisEntType)+2}]): $emsg1"
+                  if {!$developer} {
+                    append msg "'[$objEntity Type]' entity: $emsg1"
+                  } else {
+                    append msg "\#[$objEntity P21ID]=[$objEntity Type] (row [expr {$row($thisEntType)+2}]): $emsg1"
+                  }
 
 # handle specific errors
                   if {[string first "Unknown error" $emsg1] != -1} {
@@ -1294,10 +1298,12 @@ proc genExcel {{numFile 0}} {
                       break
                     }
 
-                  } elseif {[string first "Insufficient memory to perform operation" $emsg1] != -1} {
+                  } elseif {[string first "Insufficient memory" $emsg1] != -1 || [string first "Not enough memory" $emsg1] != -1} {
                     errorMsg $msg
-                    errorMsg "Several options are available to reduce memory usage:\nUse the option to limit the Maximum Rows"
-                    if {$opt(INVERSE)} {errorMsg "Turn off Inverse Relationships and process the file again" red}
+                    errorMsg " Set a lower Maximum Rows"
+                    if {[lsearch $entCategory(stepGEOM) $thisEntType] != -1 || [lsearch $entCategory(stepCPNT) $thisEntType] != -1} {
+                      errorMsg " Turn off Geometry and Coordinates entity types"
+                    }
                     catch {raise .}
                     break
                   }
@@ -1324,6 +1330,11 @@ proc genExcel {{numFile 0}} {
             $range Value2 $matrixList
           } emsg3]} {
             errorMsg "Error writing worksheet cells for $thisEntType: $emsg3"
+            if {[string first "Not enough memory" $emsg3]} {
+              errorMsg " Set a lower Maximum Rows"
+              if {[lsearch $entCategory(stepGEOM) $thisEntType] != -1 || [lsearch $entCategory(stepCPNT) $thisEntType] != -1} {errorMsg " Turn off Geometry and Coordinates entity types"}
+            }
+            catch {unset matrixList}
           }
 
 # close CSV file

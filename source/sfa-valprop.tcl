@@ -1,7 +1,7 @@
 proc valPropStart {defRep} {
   global objDesign
   global cells col entLevel ent entAttrList letters ncartpt opt pd pdcol pdheading propDefID
-  global propDefIDRow propDefRow valPropEnts valPropLink valPropNames valProps
+  global propDefIDRow propDefRow valPropEnts valPropLink valPropNames valProps worksheet
 
 # CAx-IF RP Geometric and Assembly Validation Properties, section 8
   set valPropNames(geometric_validation_property) [list \
@@ -180,7 +180,6 @@ proc valPropStart {defRep} {
   catch {unset pdheading}
 
   outputMsg " Adding Properties to $propws worksheet" blue
-
   if {$opt(DEBUG1)} {outputMsg \n}
   set entLevel 0
   setEntAttrList $gvp
@@ -188,7 +187,7 @@ proc valPropStart {defRep} {
   if {$opt(DEBUG1)} {outputMsg \n}
 
   set startent [lindex $gvp 0]
-  set n 0
+  set nent 0
   set entLevel 0
 
 # get {property,shape}_definition_representation or material_property_representation
@@ -210,6 +209,10 @@ proc valPropStart {defRep} {
 
 # write valProps and valPropEnts to worksheet cells
     if {[info exists propDefIDRow($propDefID)] && [info exists valProps]} {
+      incr nent
+      if {[expr {$nent%2000}] == 0} {outputMsg "  $nent"}
+      set rowList {}
+
       set vprow $propDefIDRow($propDefID)
       set vpadd 0
       if {[string length [[$cells($pd) Item $vprow E] Value]] > 0} {set vpadd 1}
@@ -239,7 +242,7 @@ proc valPropStart {defRep} {
           set str1 [string range $str1 0 end-1]
           set str2 [string range $str2 0 end-1]
 
-# append new str to existing cells, usually for sampling points
+# append new str to existing cells
           if {$vpadd} {
             set val1 [[$cells($pd) Item $vprow $c1] Value]
             set str1 $val1[format "%c" 10]$str1
@@ -247,15 +250,20 @@ proc valPropStart {defRep} {
             set str2 $val2[format "%c" 10]$str2
           }
           if {[catch {
-            $cells($pd) Item $vprow $c1 $str1
-            $cells($pd) Item $vprow $c2 $str2
+            lappend rowList $str1
+            lappend rowList $str2
           } emsg]} {
-            errorMsg "  Error writing property to cell $c1$vprow" red
+            errorMsg "  Error writing property to cell $c1$vprow: $emsg" red
           }
+        } else {
+          lappend rowList ""
+          lappend rowList ""
         }
       }
       unset valProps
       unset valPropEnts
+      set range [$worksheet($pd) Range [cellRange $vprow 5] [cellRange $vprow [expr {[llength $rowList]+4}]]]
+      $range Value2 $rowList
     }
   }
   set col($pd) [expr {max($col($pd),$pdcol)}]
@@ -264,7 +272,7 @@ proc valPropStart {defRep} {
 # -------------------------------------------------------------------------------
 proc valPropReport {objEntity} {
   global cells col convUnit defComment entLevel ent entAttrList gen maxelem maxrep ncartpt nelem nrep opt pd pdclass pdcol pdheading
-  global pmivalprop prefix propDefID propDefIDRow propDefName propDefOK propDefRow recPracNames repName repNameOK samplingPoints semanticText
+  global pmivalprop prefix propDefID propDefIDRow propDefName propDefOK propDefRow recPracNames repName repNameOK samplingPoints
   global spaces syntaxErr tessCoord tessCoordName unicodeEnts unicodeString valName valPropEnts valPropLink valPropNames valProps viz
 
   if {$opt(DEBUG1)} {outputMsg "valPropReport" red}
@@ -601,7 +609,6 @@ proc valPropReport {objEntity} {
                     if {[info exists unicodeString($idx)]} {set objValue $unicodeString($idx)}
                   }
                   addValProps 2 $objValue "#$objID [formatComplexEnt $ent2]"
-                  if {[info exists semanticText] && $semanticText == 1 && $objValue == ""} {errorMsg "  Empty text string in Semantic Text ($recPracNames(pmi242), Sec. 7.4.2)" red}
                 }
 
                 "*_unit_and_si_unit prefix" -
@@ -685,10 +692,9 @@ proc valPropReport {objEntity} {
 # check for valid validation property names and 'semantic text'
                   if {[string first "validation property" $objValue] != -1 || $objValue == "semantic text"} {
                     set okvp 0
-                    set semanticText 0
                     set vps [list "geometric" "assembly" "pmi" "tessellated" "attribute" "FEA" "composite"]
                     foreach vp $vps {if {[string first $vp $objValue] == 0} {set okvp 1}}
-                    if {$objValue == "semantic text"} {set okvp 1; set semanticText 1}
+                    if {$objValue == "semantic text"} {set okvp 1}
 
 # bad valprop name
                     if {!$okvp} {
@@ -849,7 +855,7 @@ proc valPropReport {objEntity} {
                       }
 
                       if {!$ok1 && $propDefName != "semantic_text"} {
-                        set emsg "Syntax Error: Invalid '[formatComplexEnt $ent2]' attribute ($valName) for '$propDefName'."
+                        set emsg "Syntax Error: Invalid '[formatComplexEnt $ent2]' attribute for '$propDefName'."
                         switch $propDefName {
                           geometric_validation_property -
                           assembly_validation_property    {append emsg "$spaces\($recPracNames(valprop), Sec. 8)"}
@@ -1099,7 +1105,16 @@ proc valPropFormat {} {
 # -------------------------------------------------------------------------------
 # add (idx=0) representation name, (1) value name, (2) value, (3) units, or (4) exponent to valProps and ents to valPropEnts
 proc addValProps {idx val ent} {
-  global maxelem nvp valName valstr valent
+  global maxelem nvp unicodeInFile unicodeString valName valstr valent
+
+# check for Unicode characters in representation and value name
+  if {$idx < 2 && $unicodeInFile} {
+    catch {
+      set ent1 [split $ent " ."]
+      set index "[lindex $ent1 1],[lindex $ent1 2],[string range [lindex $ent1 0] 1 end]"
+      if {[info exists unicodeString($index)]} {set val $unicodeString($index)}
+    }
+  }
 
 # accumulate val in valstr($idx) if maxelem > 1 for units and exponents
   if {[info exists maxelem] && $idx >= 3} {

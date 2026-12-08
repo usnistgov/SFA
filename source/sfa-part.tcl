@@ -81,10 +81,7 @@ proc x3dBrepGeom {} {
       if {$opt(partCap)} {
         set ent "camera_model_d3_multi_clipping"
         if {[info exists entCount($ent)]} {
-          if {$entCount($ent) > 0 && $entCount($ent) < 17} {
-            if {![info exists entCount(camera_model_d3_multi_clipping_intersection)] && \
-                ![info exists entCount(camera_model_d3_multi_clipping_union)]} {set clippingCap 1}
-          }
+          if {$entCount($ent) > 0 && $entCount($ent) <= 18} {set clippingCap 1}
         }
       }
 
@@ -553,16 +550,11 @@ proc x3dBrepGeom {} {
 # crash with STEP file
         } else {
           set msg "Error processing STEP part geometry."
-          if {$tessSolid && !$opt(partOnly)} {append msg "\n Try the option for 'Alternative processing of tessellated geometry' (More tab)"}
-          set ename "camera_model_d3_multi_clipping"
-          if {[info exists entCount($ename)] && $opt(partCap)} {
-            if {$entCount($ename) > 0} {append msg "\n Turn off generating capped surfaces for clipping planes' (More tab)"}
-          }
           if {!$ap242XML} {
             append msg "\n Try opening the file in another STEP viewer.  See Websites > STEP > STEP File Viewers"
             append msg "\n Use F8 to run the Syntax Checker to check for STEP file errors.  See Help > Syntax Checker"
           } else {
-            append msg "\n Only AP242 XML Assembly Structure is supported.  Try opening the file in the Open STEP Viewer.  See Websites > STEP > STEP File Viewers"
+            append msg "\n Only AP242 XML Assembly Structure with referenced STEP files is supported."
           }
         }
         if {[info exists msg]} {

@@ -1,5 +1,5 @@
 # SFA version
-proc getVersion {} {return 5.54}
+proc getVersion {} {return 5.56}
 
 # see proc installIFCsvr in sfa-proc.tcl for the IFCsvr version
 # see below (line 36) for the sfaVersion when IFCsvr was updated
@@ -274,7 +274,7 @@ proc guiFileMenu {} {
 #-------------------------------------------------------------------------------
 # generate tab
 proc guiGenerateTab {} {
-  global allNone buttons cb entCategory fopt fopta nb opt recPracNames useXL xlInstalled
+  global buttons cb entCategory fopt fopta nb opt recPracNames useXL xlInstalled
 
   set cb 0
   set wopt [ttk::panedwindow $nb.generate -orient horizontal]
@@ -318,7 +318,6 @@ proc guiGenerateTab {} {
         set gen(Excel) 0
         set gen(CSV) 0
         set opt(xlFormat) "None"
-        set allNone -1
         if {$useXL && $xlInstalled} {$buttons(genExcel) configure -state normal}
       }
 
@@ -378,7 +377,7 @@ proc guiGenerateTab {} {
   }
 
 # part only
-  foreach item {{" Part Only" opt(partOnly)} {" BOM" opt(BOM)} {" Syntax Checker" opt(syntaxChecker)} {" Log File" opt(logFile)} {" Open Files  " opt(outputOpen)}} {
+  foreach item {{" Part Only" opt(partOnly)} {" Syntax Checker" opt(syntaxChecker)} {" Log File" opt(logFile)} {" Open Files  " opt(outputOpen)}} {
     set idx [string range [lindex $item 1] 4 end-1]
     set buttons($idx) [ttk::checkbutton $foptk.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {saveRestoreViewer}]
     pack $buttons($idx) -side left -anchor w -padx {5 0} -pady {0 3} -ipady 0
@@ -391,22 +390,22 @@ proc guiGenerateTab {} {
   }
 
   pack $foptk -side left -anchor w -pady {5 2} -padx 10 -fill both -expand true
-
-  set txt "Spreadsheets contain one worksheet for each STEP entity type.  The categories control\nwhich STEP entity types are written to the Spreadsheet.  Analyzer options also write\ninformation to the Spreadsheet.  See the More tab for more options.\n\nIf Excel is installed, then Spreadsheets and CSV files can be generated.  If CSV Files is\nselected, the Spreadsheet is also generated.  CSV files do not contain any cell colors,\ncomments, or links.\n\nIf Excel is not installed, only CSV files can be generated.  Analyzer options are disabled."
-  catch {tooltip::tooltip $buttons(genExcel) $txt}
-  catch {tooltip::tooltip $buttons(genCSV) $txt}
-  set txt "The Viewer supports B-rep and tessellated part geometry, graphic PMI, sketch\ngeometry, supplemental geometry, datum targets, saved views, and more.\nUse the Viewer options to control what features of the STEP file are shown.\n\nPart Only generates only Part Geometry.  This is useful when no other Viewer\nfeatures are needed and for large STEP files greater than about 430 MB.\n\nSee Help > Viewer"
-  catch {tooltip::tooltip $buttons(genView) $txt}
-  catch {tooltip::tooltip $buttons(partOnly) $txt}
-  catch {tooltip::tooltip $buttons(BOM) "Generate a Bill of Materials (BOM) of parts and assemblies\n\nSee Help > Bill of Materials\nSee Examples > Bill of Materials"}
-
-  catch {tooltip::tooltip $buttons(logFile) "Status tab text is written to a Log file myfile-sfa.log\nUse F4 to open the Log file.\nSyntax Checker output is written to myfile-sfa-err.log\n\nAll text in the Status tab can be saved by right-clicking\nand selecting Save."}
-  catch {tooltip::tooltip $buttons(syntaxChecker) "Run the Syntax Checker when generating a Spreadsheet or View.\nThe Syntax Checker can also be run with function key F8.\n\nThis checks for basic syntax errors and warnings in the STEP file related to\nmissing or extra attributes, incompatible and unresolved\ entity references,\nselect value types, illegal and unexpected characters, and other problems\nwith entity attributes.  Unknown entity types are also identified.\n\nSee Help > Syntax Checker\nSee Help > User Guide (section 7)"}
-  catch {tooltip::tooltip $buttons(outputOpen) "If output files are not opened after they have been generated,\nthey can be opened with functions keys.  See Help > Function Keys\n\nIf possible, existing output files are always overwritten by new files.\nOutput files can be written to a user-defined directory (More tab)."}
   pack $foptOF -side top -anchor w -pady 0 -fill x
 
+  catch {
+    set txt "Spreadsheets contain one worksheet for each STEP entity type.  The categories control\nwhich STEP entity types are written to the Spreadsheet.  Analyzer options also write\ninformation to the Spreadsheet.  See the More tab for more options.\n\nIf Excel is installed, then Spreadsheets and CSV files can be generated.  If CSV Files is\nselected, the Spreadsheet is also generated.  CSV files do not contain any cell colors,\ncomments, or links.\n\nIf Excel is not installed, only CSV files can be generated.  Analyzer options are disabled."
+    tooltip::tooltip $buttons(genExcel) $txt
+    tooltip::tooltip $buttons(genCSV) $txt
+    set txt "The Viewer supports B-rep and tessellated part geometry, graphic PMI, sketch\ngeometry, supplemental geometry, datum targets, saved views, and more.\nUse the Viewer options to control what features of the STEP file are shown.\n\nPart Only generates only Part Geometry.  This is useful when no other Viewer\nfeatures are needed and for large STEP files greater than about 430 MB.\n\nSee Help > Viewer"
+    tooltip::tooltip $buttons(genView) $txt
+    tooltip::tooltip $buttons(partOnly) $txt
+    tooltip::tooltip $buttons(logFile) "Status tab text is written to a Log file myfile-sfa.log  Use F4 to open the Log file.\nSyntax Checker output is written to myfile-sfa-err.log\nAll text in the Status tab can be saved by right-clicking and selecting Save."
+    tooltip::tooltip $buttons(syntaxChecker) "Run the Syntax Checker when generating a Spreadsheet or View.\nThe Syntax Checker can also be run with function key F8.\n\nThis checks for basic syntax errors and warnings in the STEP file related to\nmissing or extra attributes, incompatible and unresolved\ entity references,\nselect value types, illegal and unexpected characters, and other problems\nwith entity attributes.  Unknown entity types are also identified.\n\nSee Help > Syntax Checker\nSee Help > User Guide (section 7)"
+    tooltip::tooltip $buttons(outputOpen) "If output files are not opened after they have been generated,\nthey can be opened with functions keys.  See Help > Function Keys\n\nIf possible, existing output files are always overwritten by new files.\nOutput files can be written to a user-defined directory (More tab)."
+  }
+
 #-------------------------------------------------------------------------------
-# process section
+# entity types section
   set fopta [ttk::labelframe $fopt.a -text " Entity Types "]
 
 # option to process user-defined entities
@@ -422,7 +421,7 @@ proc guiGenerateTab {} {
     if {[info exists entCategory($idx)]} {
       set ttmsg ""
       if {$idx == "stepCOMM"} {
-        append ttmsg "Entity Type categories control which entities from AP242, AP203, and AP214 are written to the Spreadsheet.  The categories\nare used to group and color-code entities on the Summary worksheet.  All entities specific to other APs are always written\nto the Spreadsheet.  See Help > Supported STEP APs\n\n"
+        append ttmsg "Entity Type categories control which entities from AP242, AP203, and AP214 are written to the Spreadsheet.  The\ncategories are used to group and color-code entities on the Summary worksheet.  Some categories are automatically\nselected.  All entities specific to other APs are always written to the Spreadsheet.  See Help > Supported STEP APs\n\n"
       }
       append ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities."
       set ttmsg [guiToolTip $ttmsg $idx [string trim [lindex $item 0]]]
@@ -447,85 +446,76 @@ proc guiGenerateTab {} {
   pack $fopta2 -side left -anchor w -pady 0 -padx 0 -fill y
 
   set fopta3 [frame $fopta.3 -bd 0]
-  foreach item {{" Geometry" opt(stepGEOM)} {" Coordinates" opt(stepCPNT)} {" AP242" opt(stepAP242)}} {
+  foreach item {{" AP242" opt(stepAP242)} {" Composites" opt(stepCOMP)} {" Holes" opt(stepHOLE)}} {
     set idx [string range [lindex $item 1] 4 end-1]
     set buttons($idx) [ttk::checkbutton $fopta3.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
     pack $buttons($idx) -side top -anchor w -padx 5 -pady 0 -ipady 0
     incr cb
     if {[info exists entCategory($idx)]} {
-      set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities."
-      if {$idx == "stepAP242"} {append ttmsg "  More AP242 entities are in the other Entity Type categories.\nSuperscript indicates edition of AP242"}
+      set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities"
+      if {$idx == "stepAP242"} {
+        append ttmsg ".  More AP242 entities are in the other Entity Type categories.\nSuperscript indicates edition of AP242"
+      } else {
+        if {$idx == "stepCOMP"} {append ttmsg " supported in AP242 and AP203."}
+        if {$idx == "stepHOLE"} {append ttmsg " supported in AP242.  Superscript indicates edition of AP242."}
+      }
       set ttmsg [guiToolTip $ttmsg $idx [string trim [lindex $item 0]]]
+      if {$idx == "stepCOMP"} {append ttmsg "\n\nSee Websites > Recommended Practices for Composite Materials"}
       catch {tooltip::tooltip $buttons($idx) $ttmsg}
     }
   }
   pack $fopta3 -side left -anchor w -pady 0 -padx 0 -fill y
 
   set fopta4 [frame $fopta.4 -bd 0]
-  foreach item {{" Composites" opt(stepCOMP)} {" Holes" opt(stepHOLE)} {" Features" opt(stepFEAT)}} {
+  foreach item {{" Features" opt(stepFEAT)} {" Kinematics" opt(stepKINE)} {" Quality" opt(stepQUAL)}} {
     set idx [string range [lindex $item 1] 4 end-1]
     set buttons($idx) [ttk::checkbutton $fopta4.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
     pack $buttons($idx) -side top -anchor w -padx 5 -pady 0 -ipady 0
     incr cb
     if {[info exists entCategory($idx)]} {
-      set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities supported in "
-      if {$idx == "stepCOMP"} {append ttmsg "AP242 and AP203."}
-      if {$idx == "stepHOLE"} {append ttmsg "AP242.  Superscript indicates edition of AP242."}
-      if {$idx == "stepFEAT"} {append ttmsg "AP242 and AP214."}
-      set ttmsg [guiToolTip $ttmsg $idx [string trim [lindex $item 0]]]
-      if {$idx == "stepCOMP"} {append ttmsg "\n\nSee Websites > Recommended Practices for Composite Materials"}
-      catch {tooltip::tooltip $buttons($idx) $ttmsg}
-    }
-  }
-  pack $fopta4 -side left -anchor w -pady 0 -padx 0 -fill y
-
-  set fopta5 [frame $fopta.5 -bd 0]
-  foreach item {{" Kinematics" opt(stepKINE)} {" Quality" opt(stepQUAL)} {" Other" opt(stepOTHR)}} {
-    set idx [string range [lindex $item 1] 4 end-1]
-    set buttons($idx) [ttk::checkbutton $fopta5.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
-    pack $buttons($idx) -side top -anchor w -padx 5 -pady 0 -ipady 0
-    incr cb
-    if {[info exists entCategory($idx)]} {
-      if {$idx != "stepOTHR"} {
-        set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities supported in "
-        if {$idx == "stepKINE"} {append ttmsg "AP242 and AP214."}
-        if {$idx == "stepQUAL"} {append ttmsg "AP242.  Superscript indicates edition of AP242."}
+      set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities supported in AP242"
+      if {$idx != "stepQUAL"} {
+        append ttmsg " and AP214."
       } else {
-        set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities."
+        append ttmsg ".  Superscript indicates edition of AP242."
       }
       set ttmsg [guiToolTip $ttmsg $idx [string trim [lindex $item 0]]]
       if {$idx == "stepKINE"} {append ttmsg "\n\nKinematics is also supported by AP242 XML.  See Websites > CAx Recommended Practices"}
       catch {tooltip::tooltip $buttons($idx) $ttmsg}
     }
   }
+  pack $fopta4 -side left -anchor w -pady 0 -padx 0 -fill y
+
+  set fopta5 [frame $fopta.5 -bd 0]
+  foreach item {{" Other" opt(stepOTHR)} {" Geometry" opt(stepGEOM)} {" Coordinates" opt(stepCPNT)}} {
+    set idx [string range [lindex $item 1] 4 end-1]
+    set buttons($idx) [ttk::checkbutton $fopta5.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
+    pack $buttons($idx) -side top -anchor w -padx 5 -pady 0 -ipady 0
+    incr cb
+    if {[info exists entCategory($idx)]} {
+      set ttmsg "There are [llength $entCategory($idx)] [string trim [lindex $item 0]] entities."
+      set ttmsg [guiToolTip $ttmsg $idx [string trim [lindex $item 0]]]
+      catch {tooltip::tooltip $buttons($idx) $ttmsg}
+    }
+  }
   pack $fopta5 -side left -anchor w -pady 0 -padx 0 -fill y
 
   set fopta9 [frame $fopta.9 -bd 0]
-  foreach item {{"All" 0} {"Reset" 1}} {
-    set bn "allNone[lindex $item 1]"
-    set buttons($bn) [ttk::radiobutton $fopta9.$cb -variable allNone -text [lindex $item 0] -value [lindex $item 1] \
-      -command {
-        if {$allNone == 0} {
-          foreach item [array names opt] {
-            if {[string first "step" $item] == 0 && $item != "stepUSER"} {set opt($item) 1}
-          }
-        } elseif {$allNone == 1} {
-          foreach item [array names opt] {if {[string first "step" $item] == 0} {set opt($item) 0}}
-          foreach item {BOM INVERSE PMIGRF PMISEM PMIUUID valProp syntaxChecker stepUSER} {set opt($item) 0}
-          set opt(stepCOMM) 1
-          set gen(None) 0
-          set gen(Excel) 1
-          if {$opt(xlFormat) == "None"} {set opt(xlFormat) "Excel"}
-          if {!$gen(CSV)} {$buttons(genExcel) configure -state normal}
-        }
-        checkValues
-      }]
-    pack $buttons($bn) -side top -anchor w -padx 5 -pady 0 -ipady 0
-    incr cb
-  }
+  set buttons(reset) [ttk::button $fopta9.$cb -text "Reset" -padding 0 -width 5 -command {
+    foreach item [array names opt] {if {[string first "step" $item] == 0} {set opt($item) 0}}
+    foreach item {BOM INVERSE PMIGRF PMISEM PMIUUID valProp syntaxChecker stepUSER} {set opt($item) 0}
+    set opt(stepCOMM) 1
+    set gen(None) 0
+    set gen(Excel) 1
+    if {$opt(xlFormat) == "None"} {set opt(xlFormat) "Excel"}
+    if {!$gen(CSV)} {$buttons(genExcel) configure -state normal}
+    checkValues
+  }]
+  pack $buttons(reset) -side top -anchor w -padx 10 -ipadx 10 -expand false
+  incr cb
   pack $fopta9 -side left -anchor w -pady 0 -padx 15 -fill y
-  pack $fopta -side top -anchor w -pady {5 2} -padx 10 -fill both
   catch {tooltip::tooltip $fopta "Entity Type categories control which entities from AP242, AP203, and AP214\nare written to the Spreadsheet.  The categories are used to group and\ncolor-code entities on the Summary worksheet.  All entities specific to other\nAPs are always written to the Spreadsheet.\n\nSee Help > Supported STEP APs"}
+  pack $fopta -side top -anchor w -pady {5 2} -padx 10 -fill both
 
 #-------------------------------------------------------------------------------
 # analyzer section
@@ -537,21 +527,22 @@ proc guiGenerateTab {} {
                 {" Graphic Presentation PMI" opt(PMIGRF)} \
                 {" Properties" opt(valProp)} \
                 {" UUIDs" opt(PMIUUID)} \
+                {" Bill of Materials" opt(BOM)} \
                 {" Inverse relationships and backwards references" opt(INVERSE)}} {
     set idx [string range [lindex $item 1] 4 end-1]
     set buttons($idx) [ttk::checkbutton $foptd1.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
-    pack $buttons($idx) -side top -anchor w -padx {5 10} -pady {0 5} -ipady 0
+    pack $buttons($idx) -side top -anchor w -padx {5 10} -pady {0 3} -ipady 0
     incr cb
   }
   pack $foptd1 -side top -anchor w -pady 0 -padx 0 -fill y
   pack $foptd -side left -anchor w -pady {5 2} -padx 10 -fill both
 
   catch {
-    tooltip::tooltip $buttons(valProp) "Properties including geometric, assembly, PMI, annotation, attribute, tessellated,\ncomposite, and FEA validation properties, and semantic text are reported on the\nproperty_definition, material_property, and other worksheets.  Validation property\nvalues are highlighted in green and yellow.  Some properties are reported only if\nthe Analyzer option for Semantic PMI is selected.\n\nSee Help > Analyzer > Properties\nSee Help > User Guide (section 6.3)\nSee Help > Analyzer > Syntax Errors\n\nProperties must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
-    tooltip::tooltip $buttons(PMISEM)  "Semantic PMI is the information necessary to represent geometric\nand dimensional tolerances without any graphic PMI.  It is shown\non dimension, tolerance, datum target, and datum entities.\nSemantic PMI is mainly in STEP AP242 files.  See the More tab for\nmore options.\n\nSee Help > Analyzer > Semantic Representation PMI\nSee Help > User Guide (section 6.1)\nSee Help > Analyzer > Syntax Errors\nSee Websites > STEP > AP242 Project\n\nSemantic PMI must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
+    tooltip::tooltip $buttons(PMISEM)  "Semantic PMI is the information necessary to represent geometric and dimensional\ntolerances without any graphic PMI.  It is shown on dimension, tolerance, datum\ntarget, and datum entities.  Semantic PMI is mainly in AP242 files.  See the More\ntab for more options.\n\nSee Help > Analyzer > Semantic Representation PMI\nSee Help > User Guide (section 6.1)\nSee Help > Analyzer > Syntax Errors\nSee Websites > STEP > AP242 Project\n\nSemantic PMI must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
     tooltip::tooltip $buttons(PMIGRF)  "Graphic PMI is the geometric elements necessary to draw annotations.\nThe information is shown on 'annotation occurrence' entities.\n\nSee Help > Analyzer > Graphic Presentation PMI\nSee Help > User Guide (section 6.2)\nSee Help > Analyzer > Syntax Errors\n\nGraphic PMI must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
+    tooltip::tooltip $buttons(valProp) "Properties including geometric, assembly, PMI, annotation, attribute, tessellated,\ncomposite, and FEA validation properties, and semantic text are reported on the\nproperty_definition, material_property, and other worksheets.  Validation property\nvalues are highlighted in green and yellow.  Some properties are reported only if\nthe Analyzer option for Semantic PMI is selected.\n\nSee Help > Analyzer > Properties\nSee Help > User Guide (section 6.3)\nSee Help > Analyzer > Syntax Errors\n\nProperties must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
     tooltip::tooltip $buttons(PMIUUID) "UUIDs (Universally Unique IDs), also known as Persistent IDs, are used for\nmaintaining traceability of engineering product data.  UUIDs are supported\nin AP242 and are reported on the entities to which they are assigned.  A\nUUID Summary worksheet shows all entity types associated with UUIDs.\n\nUUIDs must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
-
+    tooltip::tooltip $buttons(BOM)     "Generate a Bill of Materials (BOM) of parts and assemblies\n\nSee Help > Bill of Materials\nSee Examples > Bill of Materials"
     set ttmsg "Inverse Relationships and Backwards References (Used In) are reported for some attributes for these entities in\nadditional columns highlighted in light blue and purple.  This option is useful for debugging some Syntax Errors\nand finding missing relationships and references.  See Help > User Guide (section 6.4)"
     set ttmsg [guiToolTip $ttmsg "inverses" "Inverse"]
     tooltip::tooltip $buttons(INVERSE) $ttmsg
@@ -599,7 +590,7 @@ proc guiGenerateTab {} {
   pack $foptv3 -side top -anchor w -pady 0 -padx 0 -fill y
 
   set foptv4 [frame $foptv.4 -bd 0]
-  set buttons(labelPMIcolor) [label $foptv4.l3 -text "PMI Color: "]
+  set buttons(labelPMIcolor) [label $foptv4.l3 -text "Color: "]
   pack $foptv4.l3 -side left -anchor w -padx 0 -pady 0 -ipady 0
   foreach item {{"From File " 0} {"By View " 3} {"Random " 2} {"Black" 1}} {
     set bn "gpmiColor[lindex $item 1]"
@@ -620,7 +611,7 @@ proc guiGenerateTab {} {
   pack $foptv7 -side top -anchor w -pady 0 -padx 0 -fill y
 
   set foptv8 [frame $foptv.8 -bd 0]
-  foreach item {{"Loads" opt(feaLoads)} {"Scale loads  " opt(feaLoadScale)} {"Displacements" opt(feaDisp)} {"No vector tail" opt(feaDispNoTail)}} {
+  foreach item {{"Loads" opt(feaLoads)} {"Scale loads  " opt(feaLoadScale)} {"Displacements" opt(feaDisp)} {"No tail" opt(feaDispNoTail)}} {
     set idx [string range [lindex $item 1] 4 end-1]
     set buttons($idx) [ttk::checkbutton $foptv8.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
     pack $buttons($idx) -side left -anchor w -padx 2 -pady {0 3} -ipady 0
@@ -630,6 +621,7 @@ proc guiGenerateTab {} {
 
   pack $foptv -side left -anchor w -pady {5 2} -padx 10 -fill both -expand true
   pack $foptRV -side top -anchor w -pady 0 -fill x
+
   catch {
     tooltip::tooltip $foptv20 "The Viewer supports B-rep and AP242 tessellated part geometry, color,\ntransparency, edges, sketch and supplemental geometry, and clipping planes.\nTesselated part geometry is typically written to an AP242 file instead of or in\naddition to B-rep part geometry.\n\nThe Viewer uses the default web browser.  An Internet connection is required.\nThe Viewer does not support measurements.\n\nSee the More tab for more Viewer options.\nSee Help > Viewer > Overview and other topics"
     tooltip::tooltip $buttons(viewPMI) "Graphic PMI for annotations is supported in AP242, AP203, and AP214 files.\nPMI (annotation) placeholders are supported in AP242.\n\nA Saved View is a subset of graphic PMI which has its own viewpoint position\nand orientation.  Use PageDown in the Viewer to cycle through saved views\nto switch to the associated viewpoint and subset of graphic PMI.\n\nSee the options related to viewpoints on the More tab.\nSee Help > Viewer > Graphic PMI\nSee Help > Viewer > PMI Placeholders\nSee Help > User Guide (section 4.2)\n\nGraphic PMI and placeholders must conform to recommended practices.\nSee Websites > CAx Recommended Practices"
@@ -655,10 +647,10 @@ proc guiUserDefinedEntities {} {
   pack $buttons($idx) -side left -anchor w -padx 5 -pady 0 -ipady 0
   incr cb
 
-  set buttons(userentity) [ttk::entry $fopta6.entry -width 50 -textvariable userEntityFile]
+  set buttons(userentity) [ttk::entry $fopta6.entry -width 45 -textvariable userEntityFile]
   pack $fopta6.entry -side left -anchor w
 
-  set buttons(userentityopen) [ttk::button $fopta6.$cb -text " Browse " -command {
+  set buttons(userentityopen) [ttk::button $fopta6.$cb -text "Browse" -padding 0 -width 6 -command {
     set typelist {{"All Files" {*}}}
     set uef [tk_getOpenFile -title "Select File of STEP Entities" -filetypes $typelist -initialdir $fileDir]
     if {$uef != "" && [file isfile $uef]} {
@@ -683,14 +675,14 @@ proc guiUserDefinedEntities {} {
     }
     checkValues
   }]
-  pack $fopta6.$cb -side left -anchor w -padx 10
+  pack $fopta6.$cb -side left -anchor w -padx 10 -ipadx 10 -expand false
+  pack $fopta6 -side bottom -anchor w -pady 5 -padx 0 -fill y
   incr cb
   catch {tooltip::tooltip $fopta6 "A User-Defined List is a plain text file with one STEP entity name per line.\nThis allows for more control to process only the required entities, rather\nthan process the broad categories of entity types above."}
-  pack $fopta6 -side bottom -anchor w -pady 5 -padx 0 -fill y
 }
 
 #-------------------------------------------------------------------------------
-# open STEP file
+# open STEP file in app
 proc guiOpenSTEPFile {} {
   global appName appNames buttons cb dispApps dispCmds
   global fopt foptf
@@ -736,11 +728,11 @@ proc guiOpenSTEPFile {} {
     $foptf.spinbox configure -values $appNames
   }
 
-  set buttons(appOpen) [ttk::button $foptf.$cb -text " Open " -state disabled -command {
+  set buttons(appOpen) [ttk::button $foptf.$cb -text "Open" -padding 0 -width 5 -state disabled -command {
     runOpenProgram
     saveState
   }]
-  pack $foptf.$cb -side left -anchor w -padx {10 0} -pady {0 3}
+  pack $foptf.$cb -side left -anchor w -padx 5 -pady {5 8} -ipadx 10 -expand false
   incr cb
 
 # built-in file tree view
@@ -752,14 +744,14 @@ proc guiOpenSTEPFile {} {
       incr cb
     }
   }
+  pack $foptf -side left -anchor w -pady {5 0} -ipady 0 -padx 10 -fill both -expand true
+  pack $foptOP -side top -anchor w -pady 0 -ipady 0 -fill x
 
   catch {
     tooltip::tooltip $buttons(appCombo) "Use this as a convenient way to open a STEP file in other apps.  The\npull-down menu contains some apps that can open a STEP file including\nSTEP viewers and browsers, however, only if they are installed in their\ndefault location.  Multiple versions of the same app might affect the menu.\n\nSee Help > Open STEP File in App\nSee Websites > STEP > STEP File Viewers\n\nThe 'Tree View (for debugging)' option rearranges and indents the entities\nto show the hierarchy of information in a STEP file.  The 'tree view' file\n(myfile-sfa.txt) is written to the same directory as the STEP file or to the\nsame user-defined directory specified in the More tab.  Including\nGeometry or Styled_item can make the 'tree view' file very large.  The\n'tree view' might not process /*comments*/ in a STEP file correctly.\n\nThe 'Default STEP Viewer' option opens the STEP file in whatever app is\nassociated with STEP (.stp, .step, .p21, .stpx) files.\n\nUse F5 to open the STEP file in a text editor."
     tooltip::tooltip $buttons(indentGeometry)   "This option can result in a very large Tree View file.\nUse with caution!"
     tooltip::tooltip $buttons(indentStyledItem) "This option can result in a very large Tree View file.\nUse with caution!"
   }
-  pack $foptf -side left -anchor w -pady {5 2} -padx 10 -fill both -expand true
-  pack $foptOP -side top -anchor w -pady 0 -fill x
 }
 
 #-------------------------------------------------------------------------------
@@ -771,7 +763,7 @@ proc guiMoreTab {} {
   $nb add $wxls -text " More " -padding 2
   set fxls [frame $wxls.fxls -bd 2 -relief sunken]
 
-# spreadsheet formatting options
+# spreadsheet options
   set fxlsb [ttk::labelframe $fxls.b -text " Spreadsheet "]
 
 # maximum rows
@@ -811,29 +803,30 @@ proc guiMoreTab {} {
   pack $fxlsb2 -side left -anchor w -pady {0 5} -padx 6 -fill y
   pack $fxlsb -side top -anchor w -pady {5 2} -padx 10 -fill both
 
-# viewer options
-  set fxlsv [ttk::labelframe $fxls.v -text " Viewpoints "]
-  set fxlsva [frame $fxlsv.a -bd 0]
-  set fxlsv1 [frame $fxlsva.1 -bd 0]
-  set fxlsv2 [frame $fxlsva.2 -bd 0]
-  set items [list {" Use the Y-axis as the up-axis" opt(viewYAxisUp)} \
-                  {" Use parallel projection viewpoints" opt(viewParallel)} \
-                  {" Show viewpoints without graphic PMI" opt(viewNoPMI)} \
-                  {" Debug camera model viewpoint" opt(debugVP)}]
-  set n 0
-  foreach item $items {
-    incr n
-    set frm $fxlsv1
-    if {$n > 2} {set frm $fxlsv2}
+  catch {
+    tooltip::tooltip $buttons(xlUnicode)     "Use this option if there are non-English characters or symbols\nencoded with the \\X2\\ control directive in the STEP file.\n\nSee Help > Text Strings and Numbers\nSee User Guide (section 5.5.2)"
+    tooltip::tooltip $buttons(xlSort)        "Worksheets can be sorted by column values.\nWorksheets related to Analyzer options are always sorted.\n\nSee Help > User Guide (section 5.5.3)"
+    tooltip::tooltip $buttons(xlNoRound)     "See Help > User Guide (section 5.5.4)"
+    tooltip::tooltip $buttons(checkEntities) "Use this with future or trial editions of current APs that are not supported.\nThe Syntax Checker can identify unknown entity types.  Complex entities\nare not supported and comments might affect processing unknown entities.\nThis experimental option should only be used when absolutely necessary.\nSee Help > Supported STEP APs"
+  }
+
+#-------------------------------------------------------------------------------
+# viewpoint options
+  set fxlsvv [frame $fxls.v -bd 0]
+  set fxlsv [ttk::labelframe $fxlsvv.v -text " Viewpoints "]
+  set fxlsv1 [frame $fxlsv.1 -bd 0]
+
+  foreach item {{" Use the Y-axis as the up-axis" opt(viewYAxisUp)} \
+                {" Use parallel projection viewpoints" opt(viewParallel)} \
+                {" Show viewpoints without graphic PMI" opt(viewNoPMI)} \
+                {" Debug camera model viewpoint" opt(debugVP)}} {
     set idx [string range [lindex $item 1] 4 end-1]
-    set buttons($idx) [ttk::checkbutton $frm.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
+    set buttons($idx) [ttk::checkbutton $fxlsv1.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
     pack $buttons($idx) -side top -anchor w -padx 5 -pady 0 -ipady 0
     incr cb
   }
-  pack $fxlsv1 -side left -anchor w -pady {0 5} -padx 0 -fill y
-  pack $fxlsv2 -side left -anchor w -pady {0 5} -padx 6 -fill y
-  pack $fxlsva -side top -anchor w -pady 0 -padx 0 -fill both
-  pack $fxlsv -side top -anchor w -pady {10 2} -padx 10 -fill both
+  pack $fxlsv1 -side top -anchor w -pady 0 -padx {0 25} -fill y
+  pack $fxlsv -side left -anchor w -pady {5 2} -padx 10 -fill both
 
   catch {
     tooltip::tooltip $buttons(viewYAxisUp)  "If viewpoints are not defined in the STEP file, then use\nthe +Y-axis as the up-axis instead of the default +Z-axis.\nThe up-axis is usually dependent on the CAD system that\ngenerated the STEP file.  See > Help > Viewer > Viewpoints"
@@ -842,59 +835,50 @@ proc guiMoreTab {} {
     tooltip::tooltip $buttons(debugVP)      "Debug viewpoint orientation defined by a camera model\nby showing the view frustum in the Viewer.\n\nSee Help > Viewer > Viewpoints\nSee the CAx-IF Recommended Practice for\n $recPracNames(pmi242), Sec. 9.4.2.6"
   }
 
+#-------------------------------------------------------------------------------
 # viewer options
-  set fxlsd [ttk::labelframe $fxls.d -text " Viewer "]
-  set fxlsdb [frame $fxlsd.b -bd 0]
-  set fxlsd3 [frame $fxlsdb.3 -bd 0]
-  set fxlsd4 [frame $fxlsdb.4 -bd 0]
-  set items [list {" Generate capped surfaces for clipping planes" opt(partCap)} \
-                  {" Flip clipping plane orientation" opt(x3dClipFlip)} \
-                  {" Save X3D file generated by the viewer" opt(x3dSave)} \
-                  {" Alternative processing of B-rep part geometry" opt(brepAlt)} \
-                  {" Alternative processing of Tessellated part geometry" opt(tessPartOld)} \
-                  {" Generate Tessellated part geometry wireframe" opt(tessPartMesh)}]
-  set n 0
-  foreach item $items {
-    incr n
-    set frm $fxlsd3
-    if {$n > 3} {set frm $fxlsd4}
+  set fxlsd [ttk::labelframe $fxlsvv.d -text " Viewer "]
+  set fxlsd3 [frame $fxlsd.3 -bd 0]
+  foreach item {{" Flip clipping plane orientation" opt(x3dClipFlip)} \
+                {" Generate capped surfaces for clipping planes" opt(partCap)} \
+                {" Alternative processing of B-rep part geometry" opt(brepAlt)} \
+                {" Generate Tessellated part geometry wireframe" opt(tessPartMesh)} \
+                {" Save X3D file generated by the viewer" opt(x3dSave)}} {
     set idx [string range [lindex $item 1] 4 end-1]
-    set buttons($idx) [ttk::checkbutton $frm.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
+    set buttons($idx) [ttk::checkbutton $fxlsd3.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
     pack $buttons($idx) -side top -anchor w -padx 5 -pady 0 -ipady 0
     incr cb
   }
-  pack $fxlsd3 -side left -anchor w -pady {0 5} -padx 0 -fill y
-  pack $fxlsd4 -side left -anchor w -pady {0 5} -padx 6 -fill y
-  pack $fxlsdb -side top -anchor w -pady 0 -padx 0 -fill both
-  pack $fxlsd -side top -anchor w -pady {10 2} -padx 10 -fill both
+  pack $fxlsd3 -side top -anchor w -pady 0 -padx 0 -fill y
+  pack $fxlsd -side left -anchor w -pady {5 2} -padx 10 -fill both -expand true
+  pack $fxlsvv -side top -anchor w -pady 0 -fill x
 
+  catch {
+    tooltip::tooltip $buttons(partCap)      "Generate capped surfaces for section view clipping planes.  Capped\nsurfaces are generated for all solids that intersect a clipping plane.\nSometime generating the surfaces is slow, they might missing, or\nlook wrong.  See Help > Viewer > Clipping Planes"
+    tooltip::tooltip $buttons(x3dClipFlip)  "Flipping the orientation will reverse which parts of the model are\nvisible or not based on the clipping plane. This might be necessary\nfor some CAD systems.  See Help > Viewer > Clipping Planes"
+    tooltip::tooltip $buttons(brepAlt)      "If curved surfaces for Part Geometry look wrong even with\nQuality set to High, use an alternative B-rep geometry\nprocessing algorithm.  It will take longer to process the STEP\nfile and the resulting Viewer file will be larger."
+    tooltip::tooltip $buttons(x3dSave)      "The X3D file can be shown in an X3D viewer or imported to other software.\nUse this option if an Internet connection is not available for the Viewer.\nSee Help > Viewer"
+    tooltip::tooltip $buttons(tessPartMesh) "This option only applies in two uncommon cases:\n- if there is both B-rep and Tessellated part geometry\n- for Polyhedral B-rep geometry"
+  }
+
+#-------------------------------------------------------------------------------
 # other analyzer options
   set fxlsa [ttk::labelframe $fxls.a -text " Analyzer "]
-  foreach item {{" Round dimensions and tolerances for semantic PMI" opt(PMISEMRND)} \
+  foreach item {{" Round dimensions and tolerances for PMI" opt(PMISEMRND)} \
                 {" Show all PMI on Semantic PMI Coverage worksheet" opt(SHOWALLPMI)}} {
     set idx [string range [lindex $item 1] 4 end-1]
     set buttons($idx) [ttk::checkbutton $fxlsa.$cb -text [lindex $item 0] -variable [lindex $item 1] -command {checkValues}]
     pack $buttons($idx) -side left -anchor w -padx {5 10} -pady 0 -ipady 0
     incr cb
   }
-  pack $fxlsa -side top -anchor w -pady {10 2} -padx 10 -fill both
+  pack $fxlsa -side top -anchor w -pady {5 2} -padx 10 -fill both
 
   catch {
-    tooltip::tooltip $fxlsd                "These Viewer options should be selected only if necessary.\nRead the tooltips for each individual option."
-    tooltip::tooltip $buttons(xlUnicode)   "Use this option if there are non-English characters or symbols\nencoded with the \\X2\\ control directive in the STEP file.\n\nSee Help > Text Strings and Numbers\nSee User Guide (section 5.5.2)"
-    tooltip::tooltip $buttons(xlSort)      "Worksheets can be sorted by column values.\nWorksheets related to Analyzer options are always sorted.\n\nSee Help > User Guide (section 5.5.3)"
-    tooltip::tooltip $buttons(xlNoRound)   "See Help > User Guide (section 5.5.4)"
-    tooltip::tooltip $buttons(checkEntities) "Use this with future or trial editions of current APs that are not supported.\nThe Syntax Checker can identify unknown entity types.  Complex entities\nare not supported and comments might affect processing unknown entities.\nThis experimental option should only be used when absolutely necessary.\nSee Help > Supported STEP APs"
-    tooltip::tooltip $buttons(partCap)     "Generate capped surfaces for section view clipping planes.  Capped\nsurfaces might take a long time to generate or look wrong for parts\nin an assembly.  Sometimes capped surfaces are not generated.\nSee Help > Viewer > Other Features"
-    tooltip::tooltip $buttons(x3dClipFlip) "Flipping the orientation will reverse which parts of the\nmodel are visible or not based on the clipping plane.\nThis might be necessary for some CAD systems.\n\nSee Help > Viewer > Other Features"
-    tooltip::tooltip $buttons(brepAlt)     "If curved surfaces for Part Geometry look wrong even with\nQuality set to High, use an alternative B-rep geometry\nprocessing algorithm.  It will take longer to process the STEP\nfile and the resulting Viewer file will be larger."
-    tooltip::tooltip $buttons(tessPartOld) "Process AP242 tessellated part geometry with the previous slower method.\nIt is not recommended for assemblies or large STEP files."
-    tooltip::tooltip $buttons(x3dSave)     "The X3D file can be shown in an X3D viewer or imported to other software.\nUse this option if an Internet connection is not available for the Viewer.\nSee Help > Viewer"
-    tooltip::tooltip $buttons(tessPartMesh) "This option only applies:\n- to the option above for 'Alternative processing of Tessellated part geometry'\n- if there is both b-rep and tessellated part geometry\n- to Polyhedral b-rep geometry\n\nIt is not recommended for large STEP files."
-    tooltip::tooltip $buttons(PMISEMRND)   "Rounding values might result in a better match to graphic PMI\nshown in the Viewer.\n\nSee User Guide (section 6.1.3.1)\nSee Websites > Recommended Practice for\n   $recPracNames(pmi242), Section 5.4"
-    tooltip::tooltip $buttons(SHOWALLPMI)  "The complete list of PMI Elements, including those that are not in the\nSTEP file, will be shown on the Semantic PMI Coverage worksheet.\n\nSee Help > Analyzer > PMI Coverage Analysis\nSee Help > User Guide (section 6.1.7)"
+    tooltip::tooltip $buttons(PMISEMRND)  "Rounding dimension and tolerance values for semantic PMI might\nresult in a better match to graphic PMI shown in the Viewer.\n\nSee User Guide (section 6.1.3.1)\nSee Websites > Recommended Practice for\n   $recPracNames(pmi242), Section 5.4"
+    tooltip::tooltip $buttons(SHOWALLPMI) "The complete list of PMI Elements, including those that are not in the\nSTEP file, will be shown on the Semantic PMI Coverage worksheet.\n\nSee Help > Analyzer > PMI Coverage Analysis\nSee Help > User Guide (section 6.1.7)"
   }
 
+#-------------------------------------------------------------------------------
 # output directory
   set fxlse [ttk::labelframe $fxls.e -text " Write Output to "]
   set fxls1 [frame $fxlse.1]
@@ -922,14 +906,14 @@ proc guiMoreTab {} {
 
   set buttons(userEntry) [ttk::entry $fxls1.entry -width 35 -textvariable userWriteDir]
   pack $fxls1.entry -side left -anchor w -pady 2
-  set buttons(userBrowse) [ttk::button $fxls1.button -text "Browse" -command {
+  set buttons(userBrowse) [ttk::button $fxls1.button -text "Browse" -padding 0 -width 6 -command {
     set uwd [tk_chooseDirectory -title "Select directory"]
     if {[file isdirectory $uwd]} {
       set userWriteDir $uwd
       set writeDir $userWriteDir
     }
   }]
-  pack $fxls1.button -side top -anchor w -padx 5 -pady 2
+  pack $fxls1.button -side top -anchor w -padx 5 -ipadx 10 -expand false
   pack $fxls1 -side top -anchor w
   set ttmsg "This option is useful when the directory containing the STEP file is\nprotected (read-only) and none of the output can be written to it."
   catch {
@@ -944,12 +928,12 @@ proc guiMoreTab {} {
   incr cb
   catch {tooltip::tooltip $buttons(xlsManual) "Use this option if other Excel options need to be set when saving\nthe spreadsheet or to set a user-defined file name.  Does not work\nwhen processing multiple STEP files."}
 
-  pack $fxlse -side top -anchor w -pady {10 2} -padx 10 -fill both
+  pack $fxlse -side top -anchor w -pady 5 -padx 10 -fill both
 
 # developer only options
   if {$developer} {
     set fxlsx [ttk::labelframe $fxls.x -text " Developer "]
-    foreach item {{" Viewer" opt(debugX3D)} {" Analyzer" opt(DEBUG1)} {" Assoc Geom" opt(debugAG)} {" Inverses" opt(DEBUGINV)} {" Dimensions" opt(PMISEMDIM)} {" Datum Targets" opt(PMISEMDT)} {" No Excel" opt(debugNOXL)}} {
+    foreach item {{" View" opt(debugX3D)} {" Alt tess" opt(tessPartOld)} {" Analyze" opt(DEBUG1)} {" Assoc Geom" opt(debugAG)} {" Dimension" opt(PMISEMDIM)} {" Datum Target" opt(PMISEMDT)} {" Inverse" opt(DEBUGINV)} {" No Excel" opt(debugNOXL)}} {
       set idx [string range [lindex $item 1] 4 end-1]
       set buttons($idx) [ttk::checkbutton $fxlsx.$cb -text [lindex $item 0] -variable [lindex $item 1]]
       pack $buttons($idx) -side left -anchor w -padx {5 0} -pady 0 -ipady 0
@@ -957,13 +941,14 @@ proc guiMoreTab {} {
     }
     pack $fxlsx -side top -anchor w -pady {1 0} -padx 10 -fill both
     catch {
-      tooltip::tooltip $buttons(debugX3D)  "Debug running stp2x3d and processing the resulting x3d file for the Viewer"
-      tooltip::tooltip $buttons(DEBUG1)    "Debug Analyzer reports"
-      tooltip::tooltip $buttons(debugAG)   "Debug computing Associated Geometry for any PMI"
-      tooltip::tooltip $buttons(DEBUGINV)  "Debug Inverse Relationships"
-      tooltip::tooltip $buttons(PMISEMDIM) "Process ONLY Dimensional Tolerances"
-      tooltip::tooltip $buttons(PMISEMDT)  "Process ONLY Datum Targets"
-      tooltip::tooltip $buttons(debugNOXL) "Simulate if Excel is not installed forcing only CSV files to be generated"
+      tooltip::tooltip $buttons(debugX3D)    "Debug running stp2x3d and processing the resulting x3d file for the Viewer"
+      tooltip::tooltip $buttons(tessPartOld) "Use old method to process tessellated geometry"
+      tooltip::tooltip $buttons(DEBUG1)      "Debug Analyzer reports"
+      tooltip::tooltip $buttons(debugAG)     "Debug computing Associated Geometry for any PMI"
+      tooltip::tooltip $buttons(DEBUGINV)    "Debug Inverse Relationships"
+      tooltip::tooltip $buttons(PMISEMDIM)   "Process ONLY Dimensional Tolerances"
+      tooltip::tooltip $buttons(PMISEMDT)    "Process ONLY Datum Targets"
+      tooltip::tooltip $buttons(debugNOXL)   "Simulate if Excel is not installed forcing only CSV files to be generated"
     }
   }
 
@@ -1384,7 +1369,7 @@ proc getOpenPrograms {} {
 #-------------------------------------------------------------------------------
 # turn on/off values and enable/disable buttons depending on values
 proc checkValues {} {
-  global allNone appName appNames buttons developer gen opt userEntityList useXL
+  global appName appNames buttons developer gen opt userEntityList useXL
 
   set butNormal {}
   set butDisabled {}
@@ -1482,7 +1467,7 @@ proc checkValues {} {
     }
     lappend butDisabled xlUnicode xlSort xlNoRound BOM INVERSE PMIGRF PMISEM valProp genExcel xlsManual
     lappend butNormal viewFEA viewPMI viewPart
-    lappend butNormal allNone0 allNone1 stepUSER
+    lappend butNormal reset stepUSER
 
 # Excel
   } else {
@@ -1491,7 +1476,7 @@ proc checkValues {} {
     }
     lappend butNormal xlUnicode xlSort xlNoRound BOM INVERSE PMIGRF PMISEM PMIUUID valProp xlsManual
     lappend butNormal viewFEA viewPMI viewPart
-    lappend butNormal allNone0 allNone1 stepUSER
+    lappend butNormal reset stepUSER
   }
 
 # view only
@@ -1500,7 +1485,7 @@ proc checkValues {} {
       if {[string first "step" $item] == 0} {lappend butDisabled $item}
     }
     lappend butDisabled PMIGRF PMISEM PMISEMDIM PMISEMDT PMISEMRND PMIUUID valProp stepUSER BOM INVERSE
-    lappend butDisabled allNone0
+    lappend butDisabled reset
     lappend butDisabled userentity userentityopen
     set userEntityList {}
     if {!$opt(viewFEA) && !$opt(viewPMI) && !$opt(viewPart)} {set opt(viewPart) 1}
@@ -1677,26 +1662,6 @@ proc checkValues {} {
 # configure buttons
   if {[llength $butNormal]   > 0} {foreach but $butNormal   {catch {$buttons($but) configure -state normal}}}
   if {[llength $butDisabled] > 0} {foreach but $butDisabled {catch {$buttons($but) configure -state disabled}}}
-
-# configure all, reset, 'all' view and analyzer buttons
-  if {[info exists allNone]} {
-    if {$allNone == 1} {
-      foreach item [array names opt] {
-        if {[string first "step" $item] == 0 && $item != "stepCOMM"} {
-          if {$opt($item) == 1} {set allNone -1; break}
-        }
-        if {[string length $item] == 6 && ([string first "PMI" $item] == 0)} {
-          if {$opt($item) == 1} {set allNone -1; break}
-        }
-      }
-    } elseif {$allNone == 0} {
-      foreach item [array names opt] {
-        if {[string first "step" $item] == 0} {
-          if {$item != "stepGEOM" && $item != "stepCPNT" && $item != "stepUSER"} {if {$opt($item) == 0} {set allNone -1}}
-        }
-      }
-    }
-  }
 }
 
 #-------------------------------------------------------------------------------
@@ -1704,7 +1669,7 @@ proc checkValues {} {
 proc saveRestoreViewer {} {
   global lastPartOnly opt optSave
 
-  set opts [list partCap x3dClipFlip partSupp syntaxChecker tessPartOld viewFEA viewNoPMI viewParallel viewPMI]
+  set opts [list partCap x3dClipFlip partSupp syntaxChecker viewFEA viewNoPMI viewParallel viewPMI]
   if {[info exists lastPartOnly]} {
     if {$opt(partOnly) != $lastPartOnly} {
       if {$opt(partOnly) == 1} {

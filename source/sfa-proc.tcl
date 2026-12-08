@@ -163,7 +163,6 @@ proc openFile {{openName ""}} {
     set opt(viewPart) 1
     set opt(partOnly) 1
     set gen(View) 1
-    set allNone -1
     saveRestoreViewer
     addFileToMenu
     if {![info exists nmsg]} {set nmsg 0}
@@ -181,7 +180,6 @@ proc openFile {{openName ""}} {
     set opt(viewPart) 0
     set opt(partOnly) 0
     set gen(View) 1
-    set allNone -1
     checkValues
     addFileToMenu
   }
@@ -543,7 +541,7 @@ proc saveState {{ok 1}} {
 # opt variables
     foreach idx [lsort -nocase [array names opt]] {
       if {[string first "DEBUG" [string toupper $idx]] == -1 && [string first "indent" $idx] == -1 && \
-          $idx != "PMISEMDIM" && $idx != "PMISEMDT" && $idx != "tessPartMesh" && $idx != "viewTessPart"} {
+          $idx != "PMISEMDIM" && $idx != "PMISEMDT" && $idx != "tessPartMesh" && $idx != "viewTessPart" && $idx != "tessPartOld"} {
         set var opt($idx)
         set vartmp [set $var]
         if {[string first "/" $vartmp] != -1 || [string first "\\" $vartmp] != -1 || [string first " " $vartmp] != -1} {

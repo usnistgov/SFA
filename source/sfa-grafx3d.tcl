@@ -12,9 +12,9 @@ proc x3dFileStart {} {
   if {$ap242XML} {set apname "AP242 XML"}
 
   if {[string first "IFC" $stepAP] == 0 || [string first "ISO" $stepAP] == 0 || $stepAP == "AP210" || \
-      $stepAP == "CUTTING_TOOL_SCHEMA_ARM" || $stepAP == "STRUCTURAL_FRAME_SCHEMA" || $stepAP == ""} {
-    set msg "The Viewer only works with STEP AP242, AP203, AP214, AP238, and AP209 files.  See Help > Support STEP APs"
-    if {$stepAP == "STRUCTURAL_FRAME_SCHEMA"} {append msg "\n Use the NIST SteelVis viewer for CIS/2 files."}
+      $stepAP == "CUTTING_TOOL_SCHEMA_ARM" || $stepAP == "CIS/2" || $stepAP == ""} {
+    set msg "The Viewer supports AP242, AP203, AP214, AP238, and AP209"
+    if {$stepAP == "CIS/2"} {append msg ".  Use the NIST SteelVis CIS/2 viewer"}
     errorMsg $msg
     set x3dViewOK 0
     return
@@ -291,7 +291,13 @@ proc x3dFileEnd {} {
     }
     catch {unset cplanes}
   }
-  if {$totalPlanes > 30} {errorMsg " ($totalPlanes) clipping planes" red}
+
+# lots of clipping planes
+  if {$totalPlanes > 18} {
+    set str " $totalPlanes clipping planes"
+    if {$opt(partCap)} {append str ".  Capped surfaces were not generated."}
+    errorMsg $str red
+  }
 
 # -------------------------------------------------------------------------------
 # datum targets
@@ -2014,9 +2020,11 @@ proc x3dClipPlane {shapeClipping cpname} {
 # plane and axes that represents the position and orientation of the plane
       puts $x3dFile "<Switch whichChoice='-1' id='swClipping$nclipPlane'><Group>"
       x3dSuppGeomPlane $shapeClipping 1. "clipping plane" $clipPlaneName($nclipPlane)
-      set size [trimNum [expr {$maxxyz*0.1}]]
-      set tsize [trimNum [expr {$size*0.2}]]
-      x3dSuppGeomAxis $e0 $size $tsize
+      catch {
+        set size [trimNum [expr {$maxxyz*0.1}]]
+        set tsize [trimNum [expr {$size*0.1}]]
+        x3dSuppGeomAxis $e0 $size $tsize
+      }
       puts $x3dFile "</Group></Switch>"
       set viz(CLIPPING) 1
 
