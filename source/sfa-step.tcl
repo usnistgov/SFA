@@ -845,7 +845,7 @@ proc getSchemaFromFile {fname {limit 0}} {
     }
 
 # check for X2 Unicode control directives when generating a spreadsheet, set xlUnicode if possible, \X\ does not have to be handled separately for a spreadsheet
-    if {[string first "\\X2\\" $line] != -1 && $opt(xlFormat) != "None" && $useXL} {
+    if {[info exists useXL] && $useXL && [string first "\\X2\\" $line] != -1 && $opt(xlFormat) != "None"} {
       if {[info exists schema]} {if {$schema == "CUTTING_TOOL_SCHEMA_ARM" || [string first "ISO13" $schema] == 0} {set opt(xlUnicode) 1}}
       if {[file size $fname] <= 10000000} {set opt(xlUnicode) 1}
       set unicodeInFile 1
